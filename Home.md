@@ -3,7 +3,7 @@ Welcome to the WebVuln- wiki!
 ### WebVuln-001
 
 Category:
-Injection
+* Injection
 
 Vulnerability ID:
 WEBVULN-001
