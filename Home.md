@@ -61,6 +61,60 @@ Testing Tools/Techniques:
 * OWASP Cheat Sheet: SQL Injection Prevention
 
 
+***
+
+## WEBVULN-002: Cross-Site Scripting (XSS)
+
+### 🗂️ Category
+Injection
+
+### ⚠️ Vulnerability Overview
+Cross-Site Scripting (XSS) allows attackers to inject malicious scripts into content served to other users. It can lead to session hijacking, defacement, or redirection to malicious sites.
+
+---
+
+### 🧪 Demo / Proof of Concept
+
+**Scenario:**  
+A search field reflects input directly back into the HTML without sanitization:
+
+```html
+<p>You searched for: <?php echo $_GET['q']; ?></p>
+
+```
+### ✅ Result
+The script executes in the user's browser, demonstrating a reflected XSS.
+
+---
+
+### 🧪 Test Environment
+
+- [DVWA](http://www.dvwa.co.uk/)
+- [bWAPP](http://www.itsecgames.com/)
+- [XSS Game by Google](https://xss-game.appspot.com/)
+
+---
+
+### 🔒 Mitigation
+
+- Escape output using appropriate HTML entity encoding
+- Use Content Security Policy (CSP)
+- Sanitize input on the server and client side
+- Prefer safe frameworks that auto-sanitize (e.g., React, Angular)
+- Avoid `innerHTML`, `document.write`, and inline event handlers
+
+---
+
+### 🛠️ Testing Tools / Techniques
+
+- **Burp Suite**
+- **OWASP ZAP**
+- **XSS Hunter** (for stored XSS tracking)
+- Manual payloads:
+  ```html
+  <img src=x onerror=alert(1)>
+  <svg/onload=alert(1)>
+
 
 
 
