@@ -115,6 +115,74 @@ The script executes in the user's browser, demonstrating a reflected XSS.
   <img src=x onerror=alert(1)>
   <svg/onload=alert(1)>
 
+***
+
+## WEBVULN-003: Cross-Site Request Forgery (CSRF)
+
+### 🗂️ Category
+Broken Authentication / Session Management
+
+### ⚠️ Vulnerability Overview
+Cross-Site Request Forgery (CSRF) tricks a logged-in user into executing unwanted actions on a web application where they’re authenticated. Exploits rely on the user's browser automatically including session cookies.
+
+---
+
+### 🧪 Demo / Proof of Concept
+
+**Scenario:**  
+A vulnerable banking app allows fund transfers via a simple GET request:
+
+`http://vulnerable-bank.com/transfer?amount=1000&to=attacker_account`
+
+
+If the user is authenticated, this request will succeed.
+
+**Attack Example:**  
+An attacker can embed this into an image or hidden form on a malicious website:
+
+```html
+<img src="http://vulnerable-bank.com/transfer?amount=1000&to=attacker_account">
+
+```
+### Result:
+
+
+If a logged-in user visits the attacker’s page, the browser sends the request with session cookies — and funds get transferred without the user’s knowledge.
+
+***
+
+### 🧪 Test Environment
+
+- [DVWA](http://www.dvwa.co.uk/)
+- [bWAPP](http://www.itsecgames.com/)
+- [WebGoat](https://owasp.org/www-project-webgoat/)
+
+---
+
+### 🔒 Mitigation
+
+- Use anti-CSRF tokens (e.g., synchronizer tokens, double submit cookies)
+- Validate `Origin` and `Referer` headers
+- Use the `SameSite` cookie attribute (`SameSite=Lax` or `SameSite=Strict`)
+- Require re-authentication or CAPTCHA for sensitive operations
+- Avoid using GET for state-changing actions
+
+---
+
+### 🛠️ Testing Tools / Techniques
+
+- **Burp Suite Pro** (includes CSRF PoC generator)
+- **OWASP ZAP**
+- Manual testing using crafted HTML forms or `curl`
+- Check for missing CSRF tokens in sensitive POST requests
+
+---
+
+### 📚 References
+
+- [OWASP CSRF Page](https://owasp.org/www-community/attacks/csrf)
+- [PortSwigger CSRF Guide](https://portswigger.net/web-security/csrf)
+- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
 
 
