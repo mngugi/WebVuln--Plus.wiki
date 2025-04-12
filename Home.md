@@ -848,6 +848,65 @@ Injecting SSI code into a vulnerable field:
 - [Apache SSI Guide](https://httpd.apache.org/docs/current/howto/ssi.html)
 ---
 ***
+## WEBVULN-013: HTTP Response Splitting
+
+### 🧠 Description
+HTTP Response Splitting is a vulnerability that arises when user-supplied data is included in HTTP headers without proper sanitization. By injecting CRLF (carriage return `\r` and line feed `\n`) characters, attackers can manipulate the structure of the HTTP response, potentially:
+
+- Injecting malicious headers
+- Triggering cross-site scripting (XSS)
+- Redirecting users
+- Performing cache poisoning
+
+---
+
+### 💥 Example Payloads
+
+Injected input:
+`%0d%0aSet-Cookie: session=attacker`
+
+`When reflected in a vulnerable header (e.g., `Location`, `Set-Cookie`), this can split the response: `
+
+`HTTP/1.1 302 Found Location: /somepath Set-Cookie: session=attacker `
+
+---
+
+
+---
+
+### ⚠️ Real-World Impact
+- Cookie manipulation
+- HTTP header injection
+- XSS through crafted responses
+- Cache poisoning and phishing
+
+---
+
+### 🛡️ Mitigation
+- **Input Validation**: Strip or encode CR (`\r`) and LF (`\n`) characters from user inputs used in HTTP headers.
+- **Use Frameworks**: Leverage secure web frameworks that automatically sanitize headers.
+- **Avoid Direct Header Manipulation**: Always validate and encode user input before using it in `Location`, `Set-Cookie`, etc.
+- **Security Libraries**: Use libraries with strict header handling.
+
+---
+
+### 🧰 Testing Tools / Techniques
+- **Manual Testing**: Try injecting `%0d%0a` into inputs reflected in headers.
+- **Burp Suite**: Modify HTTP request headers to observe response manipulation.
+- **OWASP ZAP**: Automated detection of header-based injections.
+- **Fuzzing**: Use payloads with CRLF characters in fuzzing tools.
+
+---
+
+### 📚 References
+- [OWASP: HTTP Response Splitting](https://owasp.org/www-community/attacks/HTTP_Response_Splitting)  
+- [PortSwigger: HTTP Response Splitting](https://portswigger.net/web-security/response-splitting)
+
+***
+
+
+
+
 
 
 
