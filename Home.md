@@ -847,6 +847,7 @@ Injecting SSI code into a vulnerable field:
 - [PortSwigger: SSI Injection](https://portswigger.net/web-security/ssrf)  
 - [Apache SSI Guide](https://httpd.apache.org/docs/current/howto/ssi.html)
 ---
+***
 
 
 
