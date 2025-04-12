@@ -780,7 +780,73 @@ XXE occurs when an XML input containing a reference to an external entity is pro
 - [PortSwigger: XXE Injection](https://portswigger.net/web-security/xxe)
 
 ---
+***
 
+## WEBVULN-012: Server-Side Includes (SSI) Injection
+
+### 🧠 Description
+SSI injection occurs when user input is embedded in files that are parsed by the web server for Server Side Includes (SSI). If the input is not properly sanitized, attackers can inject SSI directives that get executed by the server, leading to:
+
+- Execution of arbitrary commands
+- Disclosure of sensitive files
+- Unauthorized access or data manipulation
+
+This vulnerability typically affects older or misconfigured servers like Apache with `mod_include` enabled.
+
+### 🚨 Example Payloads
+
+Injecting SSI code into a vulnerable field:
+
+```html
+<!--#exec cmd="ls"-->
+```
+## WEBVULN-012: Server-Side Includes (SSI) Injection
+
+### 🧠 Description
+SSI injection occurs when user input is embedded in files that are parsed by the web server for Server Side Includes (SSI). If the input is not properly sanitized, attackers can inject SSI directives that get executed by the server, leading to:
+
+- Execution of arbitrary commands
+- Disclosure of sensitive files
+- Unauthorized access or data manipulation
+
+This vulnerability typically affects older or misconfigured servers like Apache with `mod_include` enabled.
+
+### 🚨 Example Payloads
+
+Injecting SSI code into a vulnerable field:
+
+```html
+<!--#exec cmd="ls"-->
+```
+---
+### ⚠️ Real-World Impact
+- Gaining access to sensitive system files  
+- Running arbitrary shell commands on the server  
+- Leveraging for further attacks like privilege escalation  
+
+---
+
+### 🛡️ Mitigation
+- **Disable SSI**: If not required, turn off SSI processing in your web server configuration.
+- **Sanitize Input**: Properly validate and sanitize all user input to avoid injection into SSI-parsed files.
+- **Use HTTP Headers**: Set `X-Content-Type-Options: nosniff` and related headers to reduce abuse.
+- **Use Safer Templating**: Avoid legacy templating mechanisms that rely on SSI.
+
+---
+
+### 🧰 Testing Tools / Techniques
+- **Manual Injection**: Inject known SSI payloads (`<!--#exec cmd="id"-->`) and observe the output.
+- **Burp Suite**: Modify requests to test for reflected SSI behavior.
+- **OWASP ZAP**: Scan for potential injection vectors.
+- **Logs**: Check server logs for unexpected command execution patterns.
+
+---
+
+### 📚 References
+- [OWASP: SSI Injection](https://owasp.org/www-community/attacks/Server-Side_Includes_(SSI)_Injection)  
+- [PortSwigger: SSI Injection](https://portswigger.net/web-security/ssrf)  
+- [Apache SSI Guide](https://httpd.apache.org/docs/current/howto/ssi.html)
+---
 
 
 
