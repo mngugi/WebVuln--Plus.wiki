@@ -1150,3 +1150,8 @@ def greet():
 
 - [PayloadsAllTheThings - SSTI](https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Template%20Injection)
 
+***
+## PART II 
+### Broken Authentication and Session Management
+
+---
