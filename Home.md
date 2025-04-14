@@ -1,7 +1,9 @@
 
 
-
 # Welcome to the WebVuln- wiki!
+
+* Documenting 100+ web vulnerabilities with testing tools and mitigations.
+
 ## PART 1 INJECTIONS EXPLOITS 
 --- 
 ### WebVuln-001
@@ -10,7 +12,7 @@ Category:
 * Injection
 
 Vulnerability ID:
-WEBVULN-001
+### WEBVULN-001
 
 * Demo/PoC:
 * Scenario:
@@ -21,7 +23,7 @@ A login form with this SQL query behind it:
 SELECT * FROM users WHERE username = '$username' AND password = '$password';
 
 ```
-
+---
 ### Payload:
 Enter this in the username field:
 
@@ -35,7 +37,7 @@ PoC URL (if available):
 You could simulate this using 
 
 `DVWA, bWAPP, or WebGoat.`
-
+---
 ### Mitigation:
 
 > Use prepared statements / parameterized queries (e.g., with mysqli or PDO in PHP)
@@ -45,7 +47,7 @@ You could simulate this using
 > Whitelist input and validate strictly
 
 > Disable detailed SQL error messages in production
-
+---
 Testing Tools/Techniques:
 
 * sqlmap
@@ -138,7 +140,6 @@ A vulnerable banking app allows fund transfers via a simple GET request:
 
 `http://vulnerable-bank.com/transfer?amount=1000&to=attacker_account`
 
-
 If the user is authenticated, this request will succeed.
 
 **Attack Example:**  
@@ -187,7 +188,6 @@ If a logged-in user visits the attacker’s page, the browser sends the request 
 - [OWASP CSRF Page](https://owasp.org/www-community/attacks/csrf)
 - [PortSwigger CSRF Guide](https://portswigger.net/web-security/csrf)
 - [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
-
 
 ***
 ## WEBVULN-004: Remote Code Execution (RCE)
@@ -292,6 +292,7 @@ echo shell_exec("ping -c 1 " . $ip);
 ?>
 
 ```
+---
 
 **Malicious Input:**
 
@@ -352,7 +353,6 @@ echo shell_exec("ping -c 1 " . $ip);
 - [GTFOBins](https://gtfobins.github.io/) — for command abuse post-exploitation
 
 
-
 ***
 
 ## WEBVULN-006: Insecure Direct Object Reference (IDOR)
@@ -372,8 +372,6 @@ A user profile is accessed via:
 
 ---
 `GET /profile?user_id=1001`
-
-
 
 - Changing the `user_id` to another value (e.g., `1002`) reveals another user's profile:
 
@@ -716,7 +714,6 @@ echo "<p>Welcome, $name!</p>";
 #### Exploit:
 An attacker can send a user the following URL:
 ---
-
 
 If the site blindly redirects to `url`, the user is taken to a malicious destination while thinking they're interacting with a trusted domain.
 
