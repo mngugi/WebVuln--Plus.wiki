@@ -1,70 +1,72 @@
 
 
-# Welcome to the WebVuln- wiki!
+# 🌐 Welcome to the WebVuln- Wiki!
 
-* Documenting 100+ web vulnerabilities with testing tools and mitigations.
+- Documenting **100+ web vulnerabilities** with testing tools and mitigation strategies.
 
-## PART 1 INJECTION EXPLOITS 
---- 
-### WebVuln-001
+---
 
-Category:
-* Injection
+## 🧨 PART 1: INJECTION EXPLOITS
 
-Vulnerability ID:
-### WEBVULN-001
+---
 
-* Demo/PoC:
-* Scenario:
-A login form with this SQL query behind it:
+### 🔹 WebVuln-001: SQL Injection
+
+**Category:**  
+Injection
+
+**Vulnerability ID:**  
+`WEBVULN-001`
+
+---
+
+### 🧪 Demo / Proof of Concept (PoC)
+
+#### 📌 Scenario:
+A login form vulnerable to SQL Injection uses the following query:
 
 ```sql
-
 SELECT * FROM users WHERE username = '$username' AND password = '$password';
-
 ```
+
+
+Password can be anything.
+
+✅ **Effect:**  
+Bypasses authentication by always evaluating the WHERE clause as true.
+
 ---
-### Payload:
-Enter this in the username field:
 
-```sql
+🌐 **PoC Platforms:**  
+You can simulate this vulnerability using:
 
-' OR '1'='1
-```
-Password can be anything. Result? Bypasses authentication.
+- DVWA
+- bWAPP
+- WebGoat
 
-PoC URL (if available):
-You could simulate this using 
-
-`DVWA, bWAPP, or WebGoat.`
 ---
-### Mitigation:
 
-> Use prepared statements / parameterized queries (e.g., with mysqli or PDO in PHP)
+🛡️ **Mitigation**  
+✅ Use prepared statements / parameterized queries (e.g., `mysqli`, `PDO` in PHP)  
+✅ Use ORM frameworks that handle escaping automatically  
+✅ Enforce strict input validation and whitelisting  
+✅ Disable detailed SQL error messages in production environments
 
-> Employ ORM frameworks that escape inputs automatically
-
-> Whitelist input and validate strictly
-
-> Disable detailed SQL error messages in production
 ---
-Testing Tools/Techniques:
 
-* sqlmap
+🔧 **Testing Tools / Techniques**  
+- sqlmap  
+- Burp Suite (Community / Pro)  
+- OWASP ZAP  
+- Manual testing using known payloads
 
-* Burp Suite (Community/Pro)
+---
 
-* Manual testing with payloads
+📚 **References**  
+- OWASP SQL Injection  
+- PortSwigger: SQL Injection  
+- OWASP Cheat Sheet: SQL Injection Prevention
 
-* OWASP ZAP
-
-### References:
-
-* OWASP SQLi Page
-
-* PortSwigger SQLi
-
-* OWASP Cheat Sheet: SQL Injection Prevention
 
 
 ***
