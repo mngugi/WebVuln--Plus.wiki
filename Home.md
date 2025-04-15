@@ -74,7 +74,8 @@ You can simulate this vulnerability using:
 ## WEBVULN-002: Cross-Site Scripting (XSS)
 
 ### 🗂️ Category
-Injection
+
+- Injection
 
 ### ⚠️ Vulnerability Overview
 Cross-Site Scripting (XSS) allows attackers to inject malicious scripts into content served to other users. It can lead to session hijacking, defacement, or redirection to malicious sites.
@@ -131,6 +132,7 @@ The script executes in the user's browser, demonstrating a reflected XSS.
 Broken Authentication / Session Management
 
 ### ⚠️ Vulnerability Overview
+
 Cross-Site Request Forgery (CSRF) tricks a logged-in user into executing unwanted actions on a web application where they’re authenticated. Exploits rely on the user's browser automatically including session cookies.
 
 ---
@@ -360,6 +362,7 @@ echo shell_exec("ping -c 1 " . $ip);
 ## WEBVULN-006: Insecure Direct Object Reference (IDOR)
 
 ### 🗂️ Category
+
 Broken Access Control
 
 ### ⚠️ Vulnerability Overview
@@ -748,7 +751,7 @@ If the site blindly redirects to `url`, the user is taken to a malicious destina
 
 ---
 
-## WEBVULN-011: XML External Entity (XXE) Injection
+## WEBVULN-012: XML External Entity (XXE) Injection
 
 ### 🧠 Description
 XXE occurs when an XML input containing a reference to an external entity is processed by a weakly configured XML parser. This can lead to:
@@ -797,7 +800,9 @@ SSI injection occurs when user input is embedded in files that are parsed by the
 This vulnerability typically affects older or misconfigured servers like Apache with `mod_include` enabled.
 
 ### 🚨 Example Payloads
-
+``html
+<!--#exec cmd="ls"-->
+```
 Injecting SSI code into a vulnerable field:
 
 ```html
