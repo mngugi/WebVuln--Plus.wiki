@@ -1888,7 +1888,7 @@ The following tools and techniques can be used to test for and exploit cookie th
 
 
 ***
-## PART III
+## PART III Sensitive Data Exposure
 ***
 Sensitive Data Exposure
 ---
