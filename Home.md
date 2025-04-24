@@ -4744,4 +4744,86 @@ If the server executes the PHP file, this results in **remote code execution**.
 - [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 - [OWASP Testing Guide: Testing for File Upload](https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Input_Validation_Testing/06-Testing_for_File_Upload/)
 - [OWASP Path Traversal](https://owasp.org/www-community/attacks/Path_Traversal)
+
+
 ***
+
+## PART IV 
+### SECURITY MIS-CONFIGURATION:
+
+---
+# WEBVULN-031: Default Passwords
+
+---
+
+## 🏷️ Category:
+Authentication Issues
+
+---
+
+## 🐞 Vulnerability:
+Use of Default Credentials
+
+---
+
+## 📖 Description:
+
+Many systems ship with factory-set usernames and passwords (e.g., `admin:admin`, `root:toor`). If these credentials are not changed, attackers can easily gain unauthorized access using widely known defaults. Devices like routers, cameras, databases, and CMSs are especially vulnerable.
+
+This vulnerability is commonly exploited in automated attacks and botnet propagation (e.g., Mirai botnet).
+
+---
+
+## 💥 Demo / Proof of Concept:
+
+```
+Target: http://example.com/admin
+
+Login:
+Username: admin
+Password: admin
+
+# Login successful – admin dashboard accessible
+```
+
+Or try common services like:
+
+```
+Service: MySQL
+Username: root
+Password: (empty)
+```
+
+---
+
+## 🛡️ Mitigation:
+
+- Enforce password changes on first login for all default accounts.
+- Disable or remove default accounts entirely if unnecessary.
+- Implement strong password policies and validation.
+- Audit systems during deployment for leftover default credentials.
+- Use centralized authentication mechanisms (LDAP, SSO) when possible.
+- Monitor login attempts and rate-limit authentication endpoints.
+
+---
+
+## 🧪 Testing Tools / Techniques:
+
+- Manual login attempts using known default credentials
+- Use automated tools with credential dictionaries:
+  - `hydra`
+  - `medusa`
+  - `ncrack`
+- Perform service enumeration to identify potential access points
+- Check device documentation for listed factory defaults
+
+---
+
+## 🔗 References:
+
+- OWASP: [Default Passwords](https://owasp.org/www-community/Using_default_password)
+- CWE-521: [Weak Password Requirements](https://cwe.mitre.org/data/definitions/521.html)
+- Rapid7: [Default Credentials Cheat Sheet](https://www.rapid7.com/db/default-creds)
+- NIST SP 800-63: [Digital Identity Guidelines](https://pages.nist.gov/800-63-3/)
+
+---
