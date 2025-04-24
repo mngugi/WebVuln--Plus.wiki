@@ -1,11 +1,3 @@
-
-
-
-# 🌐 Welcome to the WebVuln- Wiki!
-
-
-
-
 # 🌐 Welcome to the WebVuln- Wiki!
 # WebVuln-
 
