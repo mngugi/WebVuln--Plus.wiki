@@ -5003,4 +5003,92 @@ Response: `200 OK` – Admin account deleted without proper permission check.
 - PortSwigger: [Testing API endpoints](https://portswigger.net/web-security/api)
 
 ***
+# WEBVULN-034: Open Ports and Services
+
+---
+
+## 🏷️ Category:
+Infrastructure Misconfiguration
+
+---
+
+## 🐞 Vulnerability:
+Exposed/Open Ports and Services
+
+---
+
+## 📖 Description:
+
+When unnecessary ports and services are left open on a server, attackers can identify and exploit them to gain unauthorized access, extract data, or pivot further into a network.
+
+Common exposures include:
+
+- Admin interfaces (e.g., :8080, :8000, :3306)
+- Development ports (e.g., :5000 Flask, :3000 Node.js)
+- Debug or remote access services (e.g., Telnet, RDP, SSH)
+- Databases (MySQL, MongoDB) exposed without authentication
+
+Such services are often left running after development or during misconfigured deployments.
+
+---
+
+## 💥 Demo / Proof of Concept:
+
+Scan a target with Nmap:
+
+```
+nmap -Pn -p- example.com
+```
+
+Output:
+
+```
+PORT     STATE SERVICE
+22/tcp   open  ssh
+80/tcp   open  http
+3306/tcp open  mysql
+8080/tcp open  http-proxy
+```
+
+Direct access attempt:
+
+```
+curl http://example.com:8080
+# Access to unprotected admin panel
+```
+
+---
+
+## 🛡️ Mitigation:
+
+- Close all non-essential ports
+- Use firewalls (e.g., iptables, ufw) to restrict access
+- Restrict internal services to private IPs or local loopback
+- Implement authentication and encryption (e.g., SSH keys, TLS)
+- Regularly scan infrastructure for exposed services
+- Use jump hosts and VPNs to access internal services
+- Set up alerts for unusual network exposure
+
+---
+
+## 🧪 Testing Tools / Techniques:
+
+- Port scanning:
+  - `nmap`
+  - `masscan`
+  - `rustscan`
+- Banner grabbing with `netcat` or `telnet`
+- Check cloud provider firewall/security group rules
+- Shodan or Censys lookup for external exposure
+- Monitor for new or unexpected services with:
+  - `nagios`, `zabbix`, `osquery`
+
+---
+
+## 🔗 References:
+
+- OWASP: [Testing for Network Infrastructure Misconfiguration](https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/07-Input_Validation_Testing/03-Testing_for_Network_Infrastructure_Misconfiguration.html)
+- Nmap Docs: [https://nmap.org/book/inst-windows.html](https://nmap.org/book/inst-windows.html)
+- SANS: [Secure Network Design](https://www.sans.org/white-papers/secure-network-design/)
+***
 
