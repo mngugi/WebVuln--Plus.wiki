@@ -4910,3 +4910,97 @@ Index of /uploads/
 - Apache Docs: [mod_autoindex](https://httpd.apache.org/docs/current/mod/mod_autoindex.html)
 - Nginx Docs: [autoindex Module](https://nginx.org/en/docs/http/ngx_http_autoindex_module.html)
 
+***
+# WEBVULN-033: Unprotected API Endpoints
+
+---
+
+## 🏷️ Category:
+Access Control / API Security
+
+---
+
+## 🐞 Vulnerability:
+Unprotected or Poorly Protected API Endpoints
+
+---
+
+## 📖 Description:
+
+APIs often expose backend functionality directly, but when authentication and authorization are missing or weak, attackers can exploit these endpoints to access, modify, or delete sensitive data.
+
+Unprotected APIs are frequently overlooked during testing and may lack:
+
+- Authentication (public access)
+- Authorization checks (user role validation)
+- Rate limiting (brute-force protection)
+- Input validation (injection vectors)
+
+---
+
+## 💥 Demo / Proof of Concept:
+
+Unauthenticated request:
+
+```
+GET /api/users HTTP/1.1
+Host: vulnerable-site.com
+```
+
+Response:
+
+```json
+[
+  { "id": 1, "username": "admin", "email": "admin@example.com" },
+  { "id": 2, "username": "jdoe", "email": "john@example.com" }
+]
+```
+
+Another common issue:
+
+```
+DELETE /api/users/1 HTTP/1.1
+Host: vulnerable-site.com
+Authorization: Bearer <user-token>
+```
+
+Response: `200 OK` – Admin account deleted without proper permission check.
+
+---
+
+## 🛡️ Mitigation:
+
+- Require strong authentication for all API endpoints
+- Enforce role-based access control (RBAC) and permission checks
+- Implement input validation and output encoding
+- Apply rate limiting, IP throttling, and CAPTCHA mechanisms
+- Use API gateways to manage traffic and security
+- Avoid exposing internal API routes or test/debug endpoints in production
+- Log and monitor API access patterns
+
+---
+
+## 🧪 Testing Tools / Techniques:
+
+- Manual endpoint fuzzing using:
+  - `curl`
+  - Postman
+  - Burp Suite
+- Automated API scanning tools:
+  - `OWASP ZAP`
+  - `Nikto`
+  - `APIsec`
+- Check API documentation vs implementation for unlisted or hidden endpoints
+- Attempt privilege escalation (e.g., regular user accessing admin resources)
+- Replay requests with manipulated tokens or none at all
+
+---
+
+## 🔗 References:
+
+- OWASP API Top 10: [Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+- OWASP: [API Security Project](https://owasp.org/www-project-api-security/)
+- PortSwigger: [Testing API endpoints](https://portswigger.net/web-security/api)
+
+***
+
