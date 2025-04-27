@@ -5525,3 +5525,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - OWASP Secure Headers Project: [https://owasp.org/www-project-secure-headers/](https://owasp.org/www-project-secure-headers/)
 
 ***
+## PART V
+## XML Related Vulnerabilities:
+
+***
