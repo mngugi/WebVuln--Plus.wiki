@@ -6016,6 +6016,5 @@ Attackers exploit this vulnerability to manipulate data such as user roles, pric
 - [OWASP Broken Access Control](https://owasp.org/Top10/A01_2021-Broken_Access_Control/)
 - [CWE-472: External Control of Assumed-Immutable Web Parameter](https://cwe.mitre.org/data/definitions/472.html)
 - [PortSwigger: Parameter Tampering](https://portswigger.net/web-security/parameter-tampering)
-
 ***
 
