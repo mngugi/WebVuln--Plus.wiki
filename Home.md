@@ -7475,4 +7475,328 @@ If the app trusts the `Host` header in backend logic (e.g., image fetching or in
 - [Detecting and Exploiting Host Header Vulnerabilities](https://blog.securelayer7.net/host-header-injection-vulnerability/)
 ---
 
+# WEBVULN-067: Open Redirect
 
+## Category  
+Access Control / URL Redirection
+
+## Vulnerability  
+**Open Redirect**
+
+## Description  
+An open redirect occurs when a web application accepts untrusted input that specifies a link to an external site and redirects the user to that URL without proper validation. Attackers can exploit this to redirect victims to malicious websites, conduct phishing attacks, or bypass security controls such as SSO or authorization flows.
+
+This flaw is common in login/logout workflows, password reset links, and SSO integrations.
+
+## Demo / Proof of Concept
+
+### Example vulnerable endpoint:
+
+```
+https://example.com/logout?redirect=https://attacker.com
+```
+
+### Browser behavior:
+
+Upon visiting the link, the user is redirected to the attacker’s site, which may imitate the real one and collect credentials or personal data.
+
+## Mitigation
+
+- **Use allow-lists for redirects**, permitting only pre-approved domains or paths.
+
+- **Reject full URLs** in redirect parameters unless absolutely necessary.
+
+- **Encode and validate redirect destinations**:
+  ```python
+  # Flask example
+  allowed_paths = ['/dashboard', '/home']
+  if next_path in allowed_paths:
+      return redirect(next_path)
+  else:
+      abort(400)
+  ```
+
+- **Avoid accepting user-controlled URLs in redirect parameters**.
+
+## Testing Tools / Techniques
+
+- **Manual testing** with modified redirect URLs.
+- **Burp Suite** – Use Repeater to manipulate the `redirect` parameter.
+- **Static code analysis** – Check for use of `redirect(url)` or similar functions without validation.
+
+## References
+
+- [OWASP Open Redirect](https://owasp.org/www-community/attacks/Unvalidated_Redirects_and_Forwards_Cheat_Sheet)
+- [PortSwigger – Open Redirect](https://portswigger.net/web-security/open-redirect)
+- [Google Security Blog – Avoiding Open Redirects](https://security.googleblog.com/2011/08/open-redirects-considered-harmful.html)
+***
+# WEBVULN-068: Reflected File Download (RFD)
+
+## Category  
+Client-Side / Insecure Downloads
+
+## Vulnerability  
+**Reflected File Download (RFD)**
+
+## Description  
+RFD occurs when a web application reflects user input directly into a downloadable file without proper sanitization. This can lead to the creation of files that, when opened by the user, execute malicious scripts, especially on Windows systems.
+
+## Demo / Proof of Concept
+
+```
+https://example.com/download?filename=evil.bat&content=@echo off&&shutdown -s
+```
+
+Browser interprets the response as a downloadable `.bat` file, which may be executed by the victim.
+
+## Mitigation
+
+- **Always sanitize user input** in filenames and content.
+
+- **Set proper Content-Disposition headers** with safe filenames.
+
+- **Avoid echoing user input in downloadable files**.
+
+- **Use content-type headers strictly**.
+
+## Testing Tools / Techniques
+
+- Manual inspection of download endpoints.
+- Burp Suite or curl for testing file downloads with payloads.
+
+## References
+
+- [OWASP RFD Attack](https://owasp.org/www-community/attacks/Reflected_File_Download)
+- [RFD Whitepaper – Trustwave](https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/reflected-file-download-a-new-web-attack-vector/)
+---
+# WEBVULN-069: Sensitive Data Exposure via URL
+
+## Category  
+Information Disclosure
+
+## Vulnerability  
+**Sensitive Data Exposure via URL**
+
+## Description  
+Sensitive information (tokens, session IDs, passwords) transmitted via URLs can be stored in browser history, logs, and referrer headers, exposing them to attackers.
+
+## Demo / Proof of Concept
+
+```
+https://example.com/reset?token=abc123securetoken
+```
+
+Token visible in:
+- Browser history
+- Server logs
+- Referrer header if redirected
+
+## Mitigation
+
+- **Use POST requests** instead of GET for sensitive operations.
+
+- **Never place tokens in URL query parameters**.
+
+- **Invalidate tokens quickly and log misuse**.
+
+## Testing Tools / Techniques
+
+- Inspect browser history and logs for token exposure.
+- Use proxy tools to monitor outgoing requests.
+
+## References
+
+- [OWASP – Sensitive Data Exposure](https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure)
+---
+# WEBVULN-070: User-Agent Based Access Control
+
+## Category  
+Access Control
+
+## Vulnerability  
+**User-Agent Based Access Control**
+
+## Description  
+Some applications grant or deny access based solely on the `User-Agent` string, which is easily spoofed. Attackers can bypass restrictions by mimicking browser or bot user agents.
+
+## Demo / Proof of Concept
+
+Set User-Agent:
+```
+User-Agent: Googlebot
+```
+
+Access pages intended for bots only.
+
+## Mitigation
+
+- **Do not rely on User-Agent headers for access control**.
+
+- **Use proper authentication and authorization checks**.
+
+- **Verify bot access using reverse DNS or signed tokens**.
+
+## Testing Tools / Techniques
+
+- Modify User-Agent header via browser or tools like curl/Burp.
+
+## References
+
+- [OWASP Access Control](https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control)
+---
+# WEBVULN-071: Information Disclosure via Robots.txt
+
+## Category  
+Information Disclosure
+
+## Vulnerability  
+**Exposed Sensitive Directories in robots.txt**
+
+## Description  
+If sensitive directories or files are listed in `robots.txt`, attackers can read the file and directly access those locations.
+
+## Demo / Proof of Concept
+
+Access:
+```
+https://example.com/robots.txt
+```
+
+Contains:
+```
+Disallow: /admin/
+Disallow: /internal-api/
+```
+
+Attacker browses directly to those paths.
+
+## Mitigation
+
+- **Do not list sensitive resources in robots.txt**.
+
+- **Enforce proper access control on sensitive endpoints**.
+
+- **Use robots.txt only for public crawler guidance, not security**.
+
+## Testing Tools / Techniques
+
+- Manual inspection of `robots.txt`.
+
+- Search engines often cache these entries.
+
+## References
+
+- [OWASP – Info Disclosure](https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/09-Testing_for_Error_Handling/README.html)
+---
+# WEBVULN-072: Exposed .git Repository
+
+## Category  
+Information Disclosure / Source Code Exposure
+
+## Vulnerability  
+**Publicly Accessible .git Directory**
+
+## Description  
+If a `.git` directory is exposed on a web server, attackers can retrieve the full source code, including credentials, internal logic, and configuration files.
+
+## Demo / Proof of Concept
+
+```
+https://example.com/.git/config
+```
+
+## Mitigation
+
+- **Block access to `.git` directories via server configuration**.
+
+- **Deploy from built code, not directly from VCS**.
+
+- **Use `.htaccess` or server rules to deny directory access**.
+
+## Testing Tools / Techniques
+
+- Manual probing for `.git/` endpoints.
+
+- Tools like `git-dumper` or `DVCS-Pillage`.
+
+## References
+
+- [SANS - Git Exposure](https://isc.sans.edu/forums/diary/Exposed+git+repositories+are+becoming+more+common/24967/)
+---
+# WEBVULN-073: HTTP Parameter Pollution (HPP)
+
+## Category  
+Input Manipulation
+
+## Vulnerability  
+**HTTP Parameter Pollution**
+
+## Description  
+HPP occurs when the same parameter appears multiple times in the query string, potentially altering application behavior or bypassing filters.
+
+## Demo / Proof of Concept
+
+```
+https://example.com/login?user=admin&user=attacker
+```
+
+Some apps may process the first value, others the last.
+
+## Mitigation
+
+- **Normalize parameter handling on the server side**.
+
+- **Reject duplicated parameters if unnecessary**.
+
+- **Apply input validation on all received values**.
+
+## Testing Tools / Techniques
+
+- Manually craft multiple parameter variations.
+
+- Burp Intruder with payload lists for HPP.
+
+## References
+
+- [OWASP HPP](https://owasp.org/www-community/attacks/HTTP_Parameter_Pollution)
+---
+# WEBVULN-074: Information Disclosure via Stack Traces
+
+## Category  
+Information Disclosure
+
+## Vulnerability  
+**Verbose Stack Traces in Error Pages**
+
+## Description  
+Detailed stack traces exposed to users can reveal application internals like file paths, framework details, libraries, or business logic.
+
+## Demo / Proof of Concept
+
+Trigger:
+```
+https://example.com/api?id='
+```
+
+Response:
+```
+java.lang.NullPointerException at com.example.user.UserService.get(UserService.java:42)
+```
+
+## Mitigation
+
+- **Disable detailed error messages in production**.
+
+- **Log errors server-side only**.
+
+- **Show generic error messages to users**.
+
+## Testing Tools / Techniques
+
+- Input fuzzing.
+- Observe HTTP 500 or 400 errors.
+
+## References
+
+- [OWASP Testing for Error Handling](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/09-Testing_for_Error_Handling/)
+---
