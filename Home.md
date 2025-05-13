@@ -7800,3 +7800,121 @@ java.lang.NullPointerException at com.example.user.UserService.get(UserService.j
 
 - [OWASP Testing for Error Handling](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/09-Testing_for_Error_Handling/)
 ---
+# WEBVULN-075: JavaScript Prototype Pollution
+
+## Category  
+Client-Side Code / Object Injection
+
+## Vulnerability  
+**Prototype Pollution**
+
+## Description  
+Prototype pollution is a vulnerability that allows attackers to inject properties into JavaScript object prototypes, potentially modifying application behavior or causing denial of service.
+
+## Demo / Proof of Concept
+
+```js
+JSON.parse('{ "__proto__": { "admin": true } }')
+```
+
+If merged with app logic, `anyObj.admin` may return `true`.
+
+## Mitigation
+
+- **Avoid using `Object.assign` or `merge` without validation**.
+
+- **Use safe deep merge libraries**.
+
+- **Block `__proto__`, `constructor`, and `prototype` in user input**.
+
+## Testing Tools / Techniques
+
+- JavaScript input fuzzing.
+
+- Use tools like Snyk or npm audit.
+
+## References
+
+- [OWASP Prototype Pollution](https://owasp.org/www-community/attacks/Prototype_Pollution)
+---
+# WEBVULN-076: Cookie Without Secure or HttpOnly Flag
+
+## Category  
+Session Management
+
+## Vulnerability  
+**Insecure Cookie Attributes**
+
+## Description  
+Cookies without `Secure` or `HttpOnly` flags can be accessed via JavaScript or transmitted over insecure channels, increasing risk of theft via XSS or sniffing.
+
+## Demo / Proof of Concept
+
+```http
+Set-Cookie: session=abcd1234;
+```
+
+Accessible via:
+```js
+document.cookie
+```
+
+## Mitigation
+
+- **Always set `Secure`, `HttpOnly`, and `SameSite` attributes**.
+
+- Example:
+  ```
+  Set-Cookie: session=abcd1234; Secure; HttpOnly; SameSite=Strict
+  ```
+
+## Testing Tools / Techniques
+
+- Inspect response headers via DevTools.
+
+- Use Burp or OWASP ZAP.
+
+## References
+
+- [OWASP Session Management](https://owasp.org/www-project-cheat-sheets/cheatsheets/Session_Management_Cheat_Sheet.html)
+---
+# WEBVULN-076: Cookie Without Secure or HttpOnly Flag
+
+## Category  
+Session Management
+
+## Vulnerability  
+**Insecure Cookie Attributes**
+
+## Description  
+Cookies without `Secure` or `HttpOnly` flags can be accessed via JavaScript or transmitted over insecure channels, increasing risk of theft via XSS or sniffing.
+
+## Demo / Proof of Concept
+
+```http
+Set-Cookie: session=abcd1234;
+```
+
+Accessible via:
+```js
+document.cookie
+```
+
+## Mitigation
+
+- **Always set `Secure`, `HttpOnly`, and `SameSite` attributes**.
+
+- Example:
+  ```
+  Set-Cookie: session=abcd1234; Secure; HttpOnly; SameSite=Strict
+  ```
+
+## Testing Tools / Techniques
+
+- Inspect response headers via DevTools.
+
+- Use Burp or OWASP ZAP.
+
+## References
+
+- [OWASP Session Management](https://owasp.org/www-project-cheat-sheets/cheatsheets/Session_Management_Cheat_Sheet.html)
