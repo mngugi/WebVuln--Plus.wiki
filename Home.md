@@ -7936,3 +7936,111 @@ print(resp.text if resp.status_code == 200 else "Blocked")
 - https://portswigger.net/web-security/ssrf
 - https://github.com/swisskyrepo/SSRFmap
 ---
+# WEBVULN-078: JSON Web Token (JWT) Misconfiguration
+
+## Category  
+Authentication / Token Handling
+
+## Vulnerability  
+**JWT Misconfiguration**
+
+## Description  
+JWTs are often used for stateless authentication. If poorly configured, they may lead to serious vulnerabilities such as accepting unsigned tokens, using weak keys, or failing to verify signature algorithms properly. Attackers can forge or tamper tokens to gain unauthorized access.
+
+Common issues:
+- `alg: none` attack (no signature verification)
+- Symmetric key reuse with asymmetric algorithms (e.g., using `HS256` with a public RSA key)
+- Expired tokens not being validated
+- Weak or hardcoded secret keys
+
+## Demo / Proof of Concept
+
+### Example Token Header
+```json
+{
+  "alg": "none",
+  "typ": "JWT"
+}
+```
+
+### Forged Token
+```
+eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1c2VyIjoiYWRtaW4ifQ.
+```
+
+If the backend fails to validate the signature, attacker gains admin access.
+
+## Mitigation
+
+- Always validate the signature using the correct algorithm.
+- Disallow `alg=none` in production.
+- Use strong, randomized secret keys.
+- Rotate keys regularly and support token revocation.
+- Validate token claims (e.g., expiration, issuer, audience).
+- Implement token blacklisting if needed.
+
+## Testing Tools / Techniques
+
+- jwt.io debugger
+- Burp Suite + JWT Editor extension
+- jwt_tool (by ticarpi)
+- Postman or curl with crafted JWTs
+
+## References
+
+- https://owasp.org/www-project-json-web-tokens/
+- https://portswigger.net/web-security/jwt
+- https://github.com/ticarpi/jwt_tool
+---
+# WEBVULN-079: Improper Input Sanitization
+
+## Category  
+Input Validation
+
+## Vulnerability  
+**Improper Input Sanitization**
+
+## Description  
+Improper sanitization occurs when user-supplied input is not adequately filtered or cleansed before being processed by the server or client. This vulnerability can lead to various attacks such as XSS, SQL Injection, Command Injection, and more. It’s often a root cause vulnerability that facilitates others.
+
+Common flaws:
+- Directly reflecting input into HTML/JS
+- Passing unfiltered data to system commands or queries
+- Failing to encode output in the appropriate context (HTML, URL, JS, SQL)
+
+## Demo / Proof of Concept
+
+### Scenario: XSS via unsanitized input
+```
+https://example.com/profile?name=<script>alert(1)</script>
+```
+
+### Vulnerable Code (PHP)
+```php
+echo "Hello " . $_GET['name'];
+```
+
+## Mitigation
+
+- Use strict input validation (whitelisting) wherever possible.
+- Contextually encode output:
+  - HTML → `htmlspecialchars()`
+  - URL → `urlencode()`
+  - JS → escape with encoding libraries
+- Sanitize input on both client and server side.
+- Use frameworks or libraries that enforce automatic output encoding.
+
+## Testing Tools / Techniques
+
+- Manual input fuzzing
+- Burp Suite Intruder
+- OWASP ZAP
+- FuzzDB payloads
+
+## References
+
+- https://owasp.org/www-community/Input_Validation
+- https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+
+
+
