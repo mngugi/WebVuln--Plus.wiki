@@ -8192,4 +8192,135 @@ DB_PASS=SuperSecret123
 - https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
 - https://github.com/zricethezav/gitleaks
 - https://trufflesecurity.com/trufflehog
+
+---
+# 🛡️ Web Vulnerability #83: Insecure Redirects and Forwards
+
+## 📖 Overview
+
+**Insecure Redirects and Forwards** occur when a web application redirects or forwards users to other pages without validating the destination. This can allow attackers to redirect users to malicious websites or bypass access controls.
+
+---
+
+## 🧨 Vulnerability Type
+
+- **Category**: Access Control / Input Validation
+- **OWASP Top 10 Reference**: A10 (2021) - Server-Side Request Forgery (SSRF) and Insecure Design
+- **CWE Reference**: [CWE-601: URL Redirection to Untrusted Site ('Open Redirect')](https://cwe.mitre.org/data/definitions/601.html)
+
+---
+
+## 🔍 Description
+
+Applications often redirect users after actions such as login, logout, or error handling. If these redirections are determined by user-supplied input (e.g., query parameters or POST data) without proper validation, attackers can craft URLs that trick users into visiting malicious sites.
+
+---
+
+## 🧪 Example Scenarios
+
+### ✅ Legitimate Use
+
+```http
+GET /redirect?url=/dashboard
+---
+
+## 🚧 Server-Side Example (Vulnerable)
+
+```python
+redirect_to = request.GET.get('url')
+return redirect(redirect_to)
+```
+**❌ Exploited Scenario (Open Redirect)**
+
+``` http
+GET /redirect?url=https://malicious.example.com
+```
+**🧠 Impact**
+- Phishing Attacks: Victims may be tricked into trusting a link from your domain, which forwards to a malicious site.
+
+- Access Control Bypass: Attackers may forward requests to internal functions or restricted resources.
+
+- Loss of User Trust: Users may stop trusting your domain if it frequently redirects to untrusted sources.
+
+**🛠️ Prevention & Mitigation**
+**✅ 1. Allow Only Whitelisted URLs**
+```python
+# Python Flask example
+SAFE_REDIRECTS = ['/home', '/dashboard', '/profile']
+
+url = request.args.get('url')
+if url in SAFE_REDIRECTS:
+    return redirect(url)
+else:
+    return abort(400)
+
+```
+### ✅ 2. Use Relative URLs Only
+
+Avoid absolute URLs in redirects. Redirect internally using path names only.
+
+---
+
+### ✅ 3. Validate Against Trusted Hosts
+
+If external redirects are required, validate the hostname:
+
+```python
+from urllib.parse import urlparse
+
+trusted_domains = ['yourdomain.com']
+url = request.args.get('next')
+parsed = urlparse(url)
+
+if parsed.netloc and parsed.netloc not in trusted_domains:
+    abort(403)
+```
+### ✅ 4. Log and Monitor Redirects
+
+Track redirect patterns for abuse detection.
+
+---
+
+## 🔍 Detection
+
+- **Static Code Analysis**: Look for usage of `redirect()` or equivalent functions with user-supplied input.
+- **Dynamic Testing**: Use tools like Burp Suite to manipulate redirect parameters.
+- **Fuzzing**: Check if unvalidated URLs can be injected via parameters like `next`, `url`, `continue`, or `redirect_to`.
+
+---
+
+## 🧰 Tools
+
+- **Burp Suite / OWASP ZAP**: To detect and exploit open redirect vulnerabilities.
+- **Static Analyzers**: Bandit (Python), ESLint (JavaScript), Checkmarx, etc.
+- **Regex Scanner**: Custom scripts to detect redirect params in source code.
+
+---
+
+## 📚 References
+
+- [OWASP: Unvalidated Redirects and Forwards](https://owasp.org/www-community/attacks/Unvalidated_Redirects_and_Forwards)
+- [CWE-601: URL Redirection to Untrusted Site](https://cwe.mitre.org/data/definitions/601.html)
+- [RFC 7231 - HTTP Semantics](https://datatracker.ietf.org/doc/html/rfc7231#section-7.1.2)
+
+---
+
+## 🧾 Summary
+
+| Category               | Details                          |
+|------------------------|----------------------------------|
+| **Risk**               | High (Phishing, Access Bypass)   |
+| **Ease of Exploitation** | Easy                           |
+| **Prevention**         | Validate and sanitize redirects  |
+| **Testing**            | Static, dynamic, manual          |
+
+---
+
+## ✅ Best Practices Checklist
+
+- [x] Use only relative internal paths in redirects  
+- [x] Maintain a whitelist of safe redirect targets  
+- [x] Never trust user-controlled input in redirect logic  
+- [x] Validate hostnames if external redirects are allowed  
+- [x] Log and monitor all redirect usage  
 ---
