@@ -26,8 +26,6 @@ Each vulnerability is documented in a consistent format:
 - ...
 - WEBVULN-030: Insecure File Handling
 
-
-
 ---
 
 ## 📚 Goals
@@ -90,7 +88,7 @@ This project is licensed under the MIT License.
 ---
 
 ### 🔹 WebVuln-001: SQL Injection
-
+---
 **Category:**  
 Injection
 
@@ -107,7 +105,6 @@ A login form vulnerable to SQL Injection uses the following query:
 ```sql
 SELECT * FROM users WHERE username = '$username' AND password = '$password';
 ```
-
 
 Password can be anything.
 
@@ -145,7 +142,6 @@ You can simulate this vulnerability using:
 - OWASP SQL Injection  
 - PortSwigger: SQL Injection  
 - OWASP Cheat Sheet: SQL Injection Prevention
-
 
 
 ***
@@ -7507,6 +7503,8 @@ Upon visiting the link, the user is redirected to the attacker’s site, which m
 - **Reject full URLs** in redirect parameters unless absolutely necessary.
 
 - **Encode and validate redirect destinations**:
+
+  
   ```python
   # Flask example
   allowed_paths = ['/dashboard', '/home']
@@ -7520,7 +7518,7 @@ Upon visiting the link, the user is redirected to the attacker’s site, which m
 
 ## Testing Tools / Techniques
 
-- **Manual testing** with modified redirect URLs.
+- **Manual testing** -  with modified redirect URLs.
 - **Burp Suite** – Use Repeater to manipulate the `redirect` parameter.
 - **Static code analysis** – Check for use of `redirect(url)` or similar functions without validation.
 
@@ -8599,7 +8597,9 @@ Clickjacking is a UI redress attack that tricks users into clicking on something
 - Reputation Damage: Users lose trust if your site enables clickjacking.
 
 **🛠️ Prevention & Mitigation**
-**✅ 1. Use X-Frame-Options Header ** 
+
+**✅ 1. Use X-Frame-Options Header** 
+
 Prevents your site from being framed by other domains.
 - X-Frame-Options: DENY
 `or`
@@ -8624,21 +8624,21 @@ window.top.location = window.self.location;
 
 ```
 
-🔍 Detection
+**🔍 Detection**
 - Manual Testing: Try framing the target site in an iframe on a different domain.
 - Automated Scanners: Tools like OWASP ZAP, Burp Suite detect missing frame options.
 
-🧰 Tools
+**🧰 Tools**
 - OWASP ZAP
 - Burp Suite
 - SecurityHeaders.io (to check headers)
 
-📚 References
+**📚 References**
 - OWASP Clickjacking  
 - MDN Web Docs: X-Frame-Options  
 - RFC 7034
 
-🧾 Summary
+**🧾 Summary**
 | Category           | Details                          |
 |--------------------|---------------------------------|
 | Risk               | Medium (Unauthorized UI actions)|
@@ -8646,13 +8646,279 @@ window.top.location = window.self.location;
 | Prevention         | Use X-Frame-Options or CSP      |
 | Testing            | Manual, automated scanners      |
 
-✅ Best Practices Checklist
+**✅ Best Practices Checklist**
+
 - Set X-Frame-Options header to DENY or SAMEORIGIN
 - Use Content-Security-Policy frame-ancestors directive
 - Avoid relying solely on frame-busting scripts
 - Test regularly for framing vulnerabilities
+---
 
+# Web Vulnerability #88: ⏳ Inadequate Session Timeout
 
+**Description:**  
+Inadequate session timeout refers to the failure of a web application to properly invalidate user sessions after a period of inactivity. This allows an attacker to potentially hijack a valid session if it remains active beyond a reasonable time limit. 🕵️‍♂️ Sessions that never expire or that last excessively long increase the risk of unauthorized access, especially on shared or public devices.
 
+**Risk:**  
+🚨 High
 
+**Impact:**  
+- 🔓 Unauthorized access to user accounts  
+- 🛑 Data theft or manipulation  
+- 🎭 Session hijacking attacks  
+- 🧾 Prolonged exposure of user credentials or session tokens  
 
+**Affected Components:**  
+- 🧩 Session management module  
+- 🔐 Authentication mechanism  
+- 🕰️ Application timeout settings  
+
+**Steps to Reproduce:**  
+1. 🔑 Log into the application with valid credentials.  
+2. ⌛ Remain inactive for an extended period (e.g., 30 minutes to several hours).  
+3. 🔄 Attempt to use the session again without re-authenticating.  
+4. 🚪 Observe that the session is still valid and the application has not logged the user out.  
+
+**Mitigation:**  
+- 🕵️ Implement strict session timeout policies (e.g., auto logout after 15–30 minutes of inactivity).  
+- 🔁 Revalidate sessions on critical actions such as payments, settings changes, or data exports.  
+- 🖥️ Use server-side session expiration controls, not just client-side JavaScript timers.  
+- ⚠️ Clearly inform users when a session is about to expire and allow secure reauthentication if needed.  
+
+**References:**  
+- 📘 OWASP Session Management Cheat Sheet  
+- 📘 OWASP Top 10: A2 – Broken Authentication  
+- 📘 NIST SP 800-63B Digital Identity Guidelines – Session Management  
+
+---
+
+# Web Vulnerability #89: 📉 Insufficient Logging and Monitoring
+
+**Description:**  
+Insufficient logging and monitoring occurs when a web application fails to properly log security-relevant events or does not monitor those logs for suspicious activity. This limits the ability of system administrators to detect, investigate, and respond to attacks in a timely manner. 🕶️ Without adequate logs, intrusion attempts and successful breaches may go unnoticed.
+
+**Risk:**  
+🚨 High
+
+**Impact:**  
+- 🕑 Delayed detection of breaches  
+- 🧪 Inability to perform forensic analysis  
+- 📋 Failure to comply with auditing and regulatory requirements  
+- 🔍 Increased damage due to undetected malicious activity  
+
+**Affected Components:**  
+- 📂 Server-side logging mechanisms  
+- 📡 Security event monitoring systems  
+- 🛡️ Intrusion detection systems (IDS)  
+- 🖥️ Administrative dashboards and alerts  
+
+**Steps to Reproduce:**  
+1. ⚔️ Attempt a common attack (e.g., SQL injection, brute-force login).  
+2. 📁 Check server logs and administrative interfaces.  
+3. 🚫 Observe that the event was not logged or no alert was generated.  
+4. ❌ Verify that no real-time monitoring or alerting mechanisms responded to the suspicious activity.  
+
+**Mitigation:**  
+- 📝 Implement detailed logging for authentication attempts, permission changes, input validation failures, and access to sensitive data.  
+- 🔒 Store logs in a secure, tamper-proof location.  
+- ⏰ Set up real-time monitoring and alerting systems to detect anomalies.  
+- 📊 Regularly review and analyze logs for signs of compromise.  
+- 🧱 Ensure logging covers all application tiers: APIs, backend services, and databases.  
+
+**References:**  
+- 📘 OWASP Logging Cheat Sheet  
+- 📘 OWASP Top 10: A10 – Insufficient Logging & Monitoring  
+- 📘 NIST SP 800-92: Guide to Computer Security Log Management  
+
+***
+# Web Vulnerability #90: 🧠 Business Logic Vulnerabilities
+
+**Description:**  
+Business logic vulnerabilities arise when an attacker exploits flaws in the intended workflow or process rules of a web application. These are not traditional security bugs like XSS or SQL injection, but logical loopholes that allow actions the system was not intended to permit.
+
+🛠️ These issues often stem from improper enforcement of rules such as pricing, authentication flow, authorization, or transactional limits.
+
+**Risk:**  
+🚨 High
+
+**Impact:**  
+- 🛒 Unauthorized discounts or free products  
+- 💸 Financial fraud or bypass of payment  
+- 🔐 Unauthorized access to restricted features  
+- 📉 Reputational damage due to broken trust  
+
+**Affected Components:**  
+- 🧾 Payment workflows  
+- 🔁 Order processing  
+- 📦 Inventory systems  
+- 🔐 Access control logic  
+- 📝 User account and subscription handling  
+
+**Steps to Reproduce:**  
+1. Analyze the business workflow (e.g., shopping cart, registration process).  
+2. Identify assumptions or rules (e.g., "discount applies only once").  
+3. Try to bypass or abuse those rules (e.g., apply the discount multiple times).  
+4. Observe if the application allows actions that violate intended logic.  
+
+**Example Attack Scenarios:**  
+- 🔁 Repeated use of one-time coupons  
+- 💳 Skipping payment step via crafted HTTP requests  
+- 🧮 Manipulating product quantities or prices client-side  
+- 📧 Registering with unverified emails to access premium features  
+
+**Mitigation:**  
+- 🔍 Perform threat modeling to identify abuse cases  
+- 🛡️ Enforce business rules strictly on the server side  
+- 📊 Implement logging and alerts for unusual patterns  
+- 🔄 Regularly audit workflows and permission boundaries  
+- 👥 Include product managers in security reviews to validate logic assumptions  
+
+**References:**  
+- OWASP Top 10: A05 – Security Misconfiguration  
+- OWASP Business Logic Security  
+- CWE-840: Business Logic Errors  
+
+---
+# Web Vulnerability #91: 🔌 API Abuse
+
+**Description:**  
+API abuse occurs when attackers exploit the intended functionality of an API in unintended ways to gain unauthorized access, extract excessive data, disrupt services, or bypass business logic. APIs are often under-secured, making them prime targets for automation, scraping, fuzzing, or logic abuse.
+
+🔓 Unlike traditional exploits, API abuse typically involves using valid requests at an abnormal scale or sequence to break intended use flows or overwhelm the system.
+
+**Risk:**  
+🚨 High
+
+**Impact:**  
+- 📤 Mass data extraction (data scraping or leakage)  
+- 🔁 Abuse of paid features or rate-limited endpoints  
+- 📉 Service degradation or denial of service (DoS)  
+- 👮 Bypass of authentication or authorization mechanisms  
+
+**Affected Components:**  
+- 🌐 Public and internal APIs  
+- 🔐 Authentication and authorization layers  
+- 💰 Billing and quota systems  
+- 🧠 Business logic workflows  
+
+**Steps to Reproduce:**  
+1. 🔍 Analyze API documentation or capture traffic using tools like Postman or Burp Suite.  
+2. 🧪 Identify endpoints that return sensitive data, lack rate limits, or behave inconsistently.  
+3. 🤖 Automate requests or modify parameters to exceed normal usage.  
+4. 🧾 Observe whether the application responds with unintended data, behavior, or allows abuse of business logic.  
+
+**Example Attack Scenarios:**  
+- 📑 Scraping large volumes of user or product data  
+- 💸 Repeatedly triggering promotional or discount codes via API  
+- 🚪 Circumventing mobile-only features using direct API calls  
+- 📶 Sending high volumes of API calls to exhaust system resources  
+
+**Mitigation:**  
+- 🔐 Implement strong authentication and authorization checks for every API request  
+- 📈 Apply strict rate limiting and quotas per user/IP/app  
+- 🧱 Use Web Application Firewalls (WAFs) and API Gateways to detect and block abuse patterns  
+- 🚨 Log and monitor API traffic for unusual behavior and anomalies  
+- 🛠️ Obfuscate or restrict public API documentation where possible  
+
+**References:**  
+- 📘 OWASP API Security Top 10  
+- 📘 OWASP API Security Cheat Sheet  
+- 📘 NIST SP 800-204: Security Strategies for Microservices-Based Application Systems  
+
+---
+## Authentication Bypass
+
+***
+# Web Vulnerability #92: 🧠 Insecure "Remember Me" Functionality
+
+**Description:**  
+The "Remember Me" feature is commonly used to keep users logged in across sessions without requiring them to re-enter their credentials. However, if implemented insecurely, this functionality can expose users to significant security risks such as session hijacking, credential theft, or unauthorized access.
+
+🚨 Insecure "Remember Me" implementations often rely on poorly protected tokens, predictable identifiers, or long-lived cookies that are not adequately bound to the user or device.
+
+**Risk:**  
+⚠️ Medium to High (depending on implementation)
+
+**Impact:**  
+- 🔓 Unauthorized account access  
+- 🕵️ Session hijacking via stolen tokens  
+- 🐾 Device impersonation  
+- 📂 Exposure of sensitive data without re-authentication  
+
+**Affected Components:**  
+- 🍪 Authentication cookies or tokens  
+- 🔐 Token storage and validation mechanisms  
+- 🧩 Session handling logic  
+
+**Steps to Reproduce:**  
+1. ✅ Log into the application and enable the "Remember Me" checkbox.  
+2. 🕵️ Extract the authentication cookie or token from browser storage.  
+3. 💻 Replay the token on another browser or device.  
+4. 🔐 Observe if access is granted without re-authentication, even on unauthorized devices.  
+
+**Common Weaknesses:**  
+- 📅 Tokens with extremely long or no expiration dates  
+- 🔁 Reusable tokens without rotation  
+- 📦 Tokens stored insecurely in localStorage or cookies without the HttpOnly/secure flags  
+- ❌ No device/user binding (e.g., IP, device fingerprint, user agent)  
+
+**Mitigation:**  
+- 🛡️ Use short-lived, rotating tokens tied to specific devices  
+- 🔒 Store tokens securely with `HttpOnly` and `Secure` flags  
+- 📵 Invalidate tokens on logout or unusual activity (e.g., IP change)  
+- 🧠 Re-authenticate users for sensitive actions, even if remembered  
+- 📊 Monitor for abuse patterns involving persistent login tokens  
+
+**References:**  
+- 📘 OWASP Authentication Cheat Sheet  
+- 📘 OWASP Session Management Cheat Sheet  
+- 📘 OWASP Top 10: A2 – Broken Authentication  
+---
+
+# Web Vulnerability #93: 🤖 CAPTCHA Bypass
+
+**Description:**  
+CAPTCHAs are designed to distinguish between human users and bots to prevent automated abuse. However, weak or poorly implemented CAPTCHA mechanisms can be bypassed, rendering them ineffective against spam, brute-force attacks, or account enumeration.
+
+🧠 CAPTCHA bypass vulnerabilities typically occur due to predictable logic, flawed validation, or the ability to skip CAPTCHA altogether through direct API access or replayed tokens.
+
+**Risk:**  
+⚠️ Medium to High
+
+**Impact:**  
+- 🧪 Automated brute-force or credential stuffing attacks  
+- 🗑️ Spam submissions on forms, comments, or signups  
+- 🕵️ User enumeration and scraping  
+- 🪫 Decreased security and system overload due to bot traffic  
+
+**Affected Components:**  
+- 🧩 CAPTCHA challenge and validation system  
+- 🔗 Frontend forms (login, registration, contact)  
+- 🔐 API endpoints relying on CAPTCHA  
+- 🔁 Session and token handling  
+
+**Steps to Reproduce:**  
+1. 🔍 Identify a form protected by CAPTCHA (e.g., login or registration).  
+2. 🧪 Attempt to submit the form without solving or interacting with the CAPTCHA.  
+3. 📡 Observe if the backend still processes the request.  
+4. 🔁 Try using automated tools or scripts to repeat the action.  
+5. 🤖 Confirm whether the CAPTCHA can be bypassed or solved by bots.  
+
+**Common Bypass Techniques:**  
+- ⛔ Disabling or skipping client-side validation  
+- 🧱 Direct API access that doesn't enforce CAPTCHA  
+- 🧾 Reusing previously solved CAPTCHA tokens  
+- 🔄 Using OCR or AI services to solve visual CAPTCHAs automatically  
+
+**Mitigation:**  
+- 🔐 Validate CAPTCHA server-side, not just in JavaScript  
+- 📉 Apply rate limiting and IP throttling even when CAPTCHA is used  
+- 🔁 Rotate and expire CAPTCHA tokens quickly  
+- 📊 Use behavior analysis or device fingerprinting in addition to CAPTCHA  
+- 💡 Implement stronger CAPTCHAs (e.g., reCAPTCHA v3 with score-based decisions)  
+
+**References:**  
+- 📘 OWASP Automated Threats to Web Applications  
+- 📘 OWASP Cheat Sheet: Blocking Automated Web Application Attacks  
+- 📘 Google reCAPTCHA Documentation  
+---
